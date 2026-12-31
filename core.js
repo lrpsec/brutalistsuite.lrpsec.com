@@ -7,11 +7,9 @@
   var LABEL = { de: "DE", en: "EN", es: "ES", fr: "FR", it: "IT", "pt-BR": "PT-BR", "pt-PT": "PT-PT" };
   var NAME = { de: "Deutsch", en: "English", es: "Español", fr: "Français", it: "Italiano", "pt-BR": "Português (Brasil)", "pt-PT": "Português (Portugal)" };
   var root = document.documentElement;
-  var BASE = document.body.getAttribute("data-base") || "";
   var PAGE = document.body.getAttribute("data-page") || "home";
 
   var GH = "https://github.com/lrpsec/brutalistsuite";
-  var RELEASES = "https://github.com/lrpsec/brutalistsuite/releases";
 
   function ls(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function lsSet(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
@@ -47,7 +45,6 @@
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   var theme = root.getAttribute("data-theme") || detectTheme();
-  var tone = function () { return theme; };
 
   function applyTheme(next, persist) {
     theme = next === "dark" ? "dark" : "light";
@@ -59,10 +56,7 @@
       b.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
       b.setAttribute("aria-label", t("theme") + ": " + (theme === "dark" ? t("dark") : t("light")));
       b.setAttribute("title", theme === "dark" ? t("themeLight") : t("themeDark"));
-      var l = b.querySelector("[data-theme-label]");
-      if (l) l.textContent = theme === "dark" ? t("dark") : t("light");
     });
-    updateShots();
     document.dispatchEvent(new CustomEvent("bs-theme", { detail: { theme: theme } }));
   }
 
@@ -71,9 +65,6 @@
   }
 
   /* ---------- mock devices (empty laptop & smartphone frames, no screenshots) ---------- */
-  function shotUrl(kind) {
-    return BASE + "assets/devices/empty-" + kind + "-" + tone() + ".png";
-  }
   function device(id, kind) {
     var plat = kind === "desktop" ? t("windows") : t("android");
     var name = appName(id);
@@ -89,9 +80,6 @@
       '</div>' +
     '</div>';
   }
-  function updateShots() {}
-
-  function appById(id) { for (var i = 0; i < D.APPS.length; i++) if (D.APPS[i].id === id) return D.APPS[i]; return null; }
   function kindFor(app, platform) {
     if (platform === "windows") return app.win ? "desktop" : "mobile";
     return app.and ? "mobile" : "desktop";
@@ -99,9 +87,15 @@
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
-  function assetSlug(id) {
-    return "BrutalistSuite-" + id.charAt(0).toUpperCase() + id.slice(1);
+  /* Planned 1.0 release assets: suite bundles, plus separate files for Games, Home and Keyboard. */
+  function assetFor(app, platform) {
+    if (app.id === "games") return platform === "windows" ? "BrutalistSuite-Games-Setup.exe" : "";
+    if (app.id === "home" || app.id === "keyboard") return platform === "android" ? "BrutalistSuite-" + (app.id === "home" ? "Home" : "Keyboard") + ".apk" : "";
+    if (platform === "windows") return "BrutalistSuite-Setup.exe";
+    if (platform === "linux") return "BrutalistSuite-Linux.zip";
+    return "BrutalistSuite-Android.zip";
   }
+  function fmtOf(asset) { var m = /\.(exe|zip|apk)$/.exec(asset); return m ? "." + m[1] : ""; }
   function dlBtn(label, fmt, asset, fill) {
     return '<button type="button" class="btn dl-btn' + (fill ? ' btn-fill' : '') + '" data-dl-pending="true" data-asset="' + esc(asset) + '" aria-disabled="true">' +
       '<span class="dl-ico" aria-hidden="true">↓</span>' +
@@ -110,14 +104,14 @@
     '</button>';
   }
   function downloads(app, cls) {
-    var slug = assetSlug(app.id);
     var h = '<div class="downloads ' + (cls || "") + '">';
     if (app.win) {
-      h += dlBtn('<span data-t="windows"></span>', '.exe', slug + '-Setup.exe', true);
-      if (app.linux !== false) h += dlBtn('<span data-t="linux"></span>', '.AppImage', slug + '.AppImage', false);
+      h += dlBtn('<span data-t="windows"></span>', '.exe', assetFor(app, "windows"), true);
+      if (app.linux !== false) h += dlBtn('<span data-t="linux"></span>', '.zip', assetFor(app, "linux"), false);
     }
     if (app.and) {
-      h += dlBtn('<span data-t="android"></span>', '.apk', slug + '.apk', !app.win);
+      var andAsset = assetFor(app, "android");
+      h += dlBtn('<span data-t="android"></span>', fmtOf(andAsset), andAsset, !app.win);
     }
     h += '<a class="btn" href="' + GH + '" target="_blank" rel="noopener" data-t="source"></a>';
     return h + "</div>";
@@ -133,19 +127,26 @@
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
     document.querySelectorAll("[data-t-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-t-aria"))); });
     document.querySelectorAll("[data-app-name]").forEach(function (el) { el.textContent = appName(el.getAttribute("data-app-name")); });
-    var n = D.APPS.length;
-    document.querySelectorAll("[data-t-n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t-n"), { n: n }); });
     var cur = document.getElementById("lang-current");
     if (cur) cur.textContent = LABEL[lang];
     document.querySelectorAll("#lang-menu [data-lang]").forEach(function (b) { b.setAttribute("aria-current", b.getAttribute("data-lang") === lang ? "true" : "false"); });
+    function setMeta(sel, value) { var el = document.querySelector(sel); if (el) el.setAttribute("content", value); }
+    var desc;
     if (PAGE === "privacy") {
       document.title = t("privacyTitle");
-      var md = document.querySelector('meta[name="description"]');
-      if (md) md.setAttribute("content", t("metaPrivacy"));
+      desc = t("metaPrivacy");
+    } else if (PAGE === "notfound") {
+      document.title = t("notFound") + " | Brutalist Suite";
+      desc = t("notFoundText");
     } else {
-      var m2 = document.querySelector('meta[name="description"]');
-      if (m2) m2.setAttribute("content", t("metaApps"));
+      document.title = t("homeTitle");
+      desc = t("metaApps");
     }
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[property="og:title"]', document.title);
+    setMeta('meta[name="twitter:title"]', document.title);
     applyTheme(theme, false);
     document.dispatchEvent(new CustomEvent("bs-lang", { detail: { lang: lang } }));
   }
@@ -187,9 +188,8 @@
 
   window.BS = {
     D: D, t: t, appName: appName, appCat: appCat, appBlurb: appBlurb, appFeatures: appFeatures,
-    icon: icon, device: device, appById: appById, kindFor: kindFor, pad: pad, esc: esc, downloads: downloads,
-    updateShots: updateShots, GH: GH, RELEASES: RELEASES, BASE: BASE,
-    lang: function () { return lang; }, theme: function () { return theme; }, tone: tone
+    icon: icon, device: device, kindFor: kindFor, pad: pad, esc: esc, downloads: downloads, assetFor: assetFor,
+    GH: GH, lang: function () { return lang; }, theme: function () { return theme; }
   };
 
   buildLangMenu();

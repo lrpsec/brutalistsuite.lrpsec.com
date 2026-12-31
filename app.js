@@ -2,6 +2,8 @@
 (function () {
   var B = window.BS, D = B.D;
   var APPS = D.APPS.concat(D.EXTRA || []), N = APPS.length;
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function scrollBehavior() { return reduceMotion && reduceMotion.matches ? "auto" : "smooth"; }
   var idx = 0;
   var platforms = {};
   var $ = function (s) { return document.querySelector(s); };
@@ -20,7 +22,7 @@
     if (extraChips) extraChips.innerHTML = "";
     APPS.forEach(function (a, i) {
       if (D.EXTRA && D.EXTRA.length && a === D.EXTRA[0]) {
-        var heading = document.createElement("h3");
+        var heading = document.createElement("h2");
         heading.className = "index-extra-title";
         heading.setAttribute("data-t", "extraApps");
         list.appendChild(heading);
@@ -62,8 +64,7 @@
     $("#stage-icon").innerHTML = B.icon(a.id);
     $("#stage-name").textContent = B.appName(a.id);
     $("#stage-blurb").textContent = B.appBlurb(a.id);
-    $("#stage-device").innerHTML = B.device(a.id, kind, { eager: true });
-    $("#stage-device").setAttribute("data-kind", kind);
+    $("#stage-device").innerHTML = B.device(a.id, kind);
     var seg = $("#platform-seg");
     seg.innerHTML = "";
     [["windows", "desktop", a.win], ["android", "mobile", a.and]].forEach(function (o) {
@@ -87,8 +88,8 @@
     $("#spec-platforms").textContent = a.win && a.linux === false ? B.t("windows") : a.win && a.and ? B.t("windows") + " · " + B.t("linux") + " · " + B.t("android") : a.win ? B.t("windows") + " · " + B.t("linux") : B.t("android");
     $("#step-count").textContent = B.pad(idx + 1) + " / " + B.pad(N);
     var prev = APPS[(idx + N - 1) % N], next = APPS[(idx + 1) % N];
-    $("#prev-label").textContent = B.appName(prev.id);
-    $("#next-label").textContent = B.appName(next.id);
+    $("#prev-label").textContent = B.t("previous");
+    $("#next-label").textContent = B.t("next");
     $("#prev-btn").setAttribute("aria-label", B.t("previous") + ": " + B.appName(prev.id));
     $("#next-btn").setAttribute("aria-label", B.t("next") + ": " + B.appName(next.id));
     document.querySelectorAll("[data-i]").forEach(function (b) {
@@ -99,7 +100,6 @@
     /* translate freshly inserted [data-t] nodes */
     document.querySelectorAll("#stage-downloads [data-t], #index-list [data-t], #chip-row [data-t], #extra-chip-row [data-t]").forEach(function (el) { el.textContent = B.t(el.getAttribute("data-t")); });
     document.querySelectorAll("#index-list [data-app-name], #chip-row [data-app-name], #extra-chip-row [data-app-name]").forEach(function (el) { el.textContent = B.appName(el.getAttribute("data-app-name")); });
-    B.updateShots();
   }
 
   function select(i, scroll) {
@@ -109,11 +109,11 @@
     var chip = document.querySelector('#chip-row .chip[data-i="' + idx + '"]');
     if (chip && chip.scrollIntoView) {
       var row = $("#chip-row");
-      row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: "smooth" });
+      row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: scrollBehavior() });
     }
     if (scroll) {
       var st = $("#stage");
-      if (st && window.innerWidth < 860) st.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (st && window.innerWidth < 860) st.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     }
   }
 
@@ -121,6 +121,7 @@
   $("#prev-btn").addEventListener("click", function () { select(idx - 1, false); });
   $("#next-btn").addEventListener("click", function () { select(idx + 1, false); });
   document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
     if (!document.getElementById("lang-menu").hidden) return;
     if (e.key === "ArrowLeft") select(idx - 1, false);
@@ -142,9 +143,8 @@
     '</div>';
     APPS.forEach(function (a, i) {
       if (D.EXTRA && D.EXTRA.length && a === D.EXTRA[0]) {
-        h += '<h3 class="dl-extra-title" data-t="extraApps"></h3>';
+        h += '<h2 class="dl-extra-title" data-t="extraApps"></h2>';
       }
-      var slug = "BrutalistSuite-" + a.id.charAt(0).toUpperCase() + a.id.slice(1);
       h += '<div class="dl-row">' +
         '<div class="dl-app">' +
           '<span class="dl-num">' + B.pad(i + 1) + '</span>' +
@@ -153,17 +153,17 @@
         '</div>' +
         '<div class="dl-cell dl-cell-win">' +
           (a.win
-            ? '<button type="button" class="btn btn-fill dl-btn dl-sm" data-dl-pending="true" data-asset="' + slug + '-Setup.exe" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="windows"></span><span class="dl-mob-sep"> · </span>Setup</span><span class="dl-fmt">.exe</span></button>'
+            ? '<button type="button" class="btn btn-fill dl-btn dl-sm" data-dl-pending="true" data-asset="' + B.assetFor(a, "windows") + '" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="windows"></span><span class="dl-mob-sep"> · </span>Setup</span><span class="dl-fmt">.exe</span></button>'
             : '<span class="dl-na">-</span>') +
         '</div>' +
         '<div class="dl-cell dl-cell-lin">' +
           (a.win && a.linux !== false
-            ? '<button type="button" class="btn dl-btn dl-sm" data-dl-pending="true" data-asset="' + slug + '.AppImage" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="linux"></span><span class="dl-mob-sep"> · </span>AppImage</span><span class="dl-fmt">.AppImage</span></button>'
+            ? '<button type="button" class="btn dl-btn dl-sm" data-dl-pending="true" data-asset="' + B.assetFor(a, "linux") + '" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="linux"></span><span class="dl-mob-sep"> · </span>ZIP</span><span class="dl-fmt">.zip</span></button>'
             : '<span class="dl-na">-</span>') +
         '</div>' +
         '<div class="dl-cell dl-cell-and">' +
           (a.and
-            ? '<button type="button" class="btn dl-btn dl-sm" data-dl-pending="true" data-asset="' + slug + '.apk" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="android"></span><span class="dl-mob-sep"> · </span>APK</span><span class="dl-fmt">.apk</span></button>'
+            ? '<button type="button" class="btn dl-btn dl-sm" data-dl-pending="true" data-asset="' + B.assetFor(a, "android") + '" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="android"></span><span class="dl-mob-sep"> · </span>' + (a.extra ? 'APK' : 'ZIP') + '</span><span class="dl-fmt">' + (a.extra ? '.apk' : '.zip') + '</span></button>'
             : '<span class="dl-na">-</span>') +
         '</div>' +
       '</div>';
@@ -175,6 +175,5 @@
 
   buildDownloadMatrix();
   document.addEventListener("bs-lang", function () { render(); buildDownloadMatrix(); });
-  document.addEventListener("bs-theme", function () { B.updateShots(); });
   render();
 })();

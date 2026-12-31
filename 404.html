@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Brutalist Suite</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="This page does not exist.">
+    <meta property="og:title" content="Page not found | Brutalist Suite">
+  <meta property="og:description" content="This page does not exist.">
+  <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Brutalist Suite">
+  <meta property="og:image" content="https://brutalistsuite.lrpsec.com/og.png">
+  <meta property="og:image:alt" content="Brutalist Suite">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Page not found | Brutalist Suite">
+  <meta name="twitter:description" content="This page does not exist.">
+  <meta name="twitter:image" content="https://brutalistsuite.lrpsec.com/og.png">
+  <meta name="twitter:image:alt" content="Brutalist Suite">
+  <meta name="theme-color" content="#FFFFFF" id="theme-color">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Brutalist Suite",
+    "alternateName": "Brutalist Suite by LRPSEC",
+    "url": "https://brutalistsuite.lrpsec.com/"
+  }
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="font" href="/fonts/ChakraPetch-Regular.ttf" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      var KEY = "lrpsec-theme", saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var theme = (saved === "light" || saved === "dark") ? saved
+        : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+</head>
+<body data-page="notfound" data-base="/" data-light-color="#FFFFFF" data-dark-color="#000000">
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+  <header class="topbar">
+    <div class="brand">
+      <a class="brand-link" href="/" aria-label="Brutalist Suite"><svg class="logo" viewBox="26 26 204 204" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M26 26h92v92H26zm112 0h92v92h-92zM155 43h58v58h-58zM26 138h92v92H26zm17 17h58v58h-58zM138 138h92v92h-92z"/></svg><span class="wordmark">Brutalist Suite</span></a>
+    </div>
+    <nav class="topnav" data-t-aria="mainNav" aria-label="Main navigation">
+      <a href="/#apps" data-t="apps">Apps</a>
+      <a href="/#faq" data-t="faq">FAQ</a>
+      <a href="https://github.com/lrpsec/brutalistsuite" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+      <div class="tools">
+        <div class="lang">
+          <button type="button" class="lang-btn" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" aria-haspopup="true" data-t-aria="language" aria-label="Language"><span id="lang-current">EN</span><span class="caret" aria-hidden="true">▾</span></button>
+          <ul class="lang-menu" id="lang-menu" role="menu" hidden></ul>
+        </div>
+        <button type="button" class="theme-btn" data-theme-toggle aria-pressed="false" aria-label="Theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+  </header>
+  <main id="main" class="notfound">
+    <h1 data-t="notFound">Page not found</h1>
+    <p data-t="notFoundText">This page does not exist.</p>
+    <a class="btn" href="/" data-t="backToSuite">Back to Brutalist Suite</a>
+  </main>
+  <footer class="site-footer">
+    <p class="foot-brand">(C) 2027 <a href="https://lrpsec.com/" target="_blank" rel="noopener">LRPSEC</a></p>
+    <a class="foot-privacy" href="/privacy-policy/" data-t="privacy">Privacy Policy</a>
+    <a class="foot-mail" href="mailto:brutalistsuite@lrpsec.com">brutalistsuite@lrpsec.com</a>
+  </footer>
+  <script src="/data.js"></script>
+  <script src="/core.js"></script>
+</body>
+</html>
