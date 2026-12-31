@@ -37,6 +37,8 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="preload" as="font" href="../fonts/ChakraPetch-Regular.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="preload" as="script" href="../data.js">
+  <link rel="preload" as="script" href="../core.js">
   <script>
     (function () {
       var KEY = "lrpsec-theme", saved = null;
@@ -44,6 +46,30 @@
       var theme = (saved === "light" || saved === "dark") ? saved
         : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script>
+    /* Show the privacy page after its translation and font are ready, to avoid layout shifts. */
+    (function () {
+      var root = document.documentElement;
+      var done = false;
+      root.classList.add("privacy-pending");
+      var style = document.createElement("style");
+      style.textContent = "@media screen { html.privacy-pending body { visibility: hidden; } }";
+      document.head.appendChild(style);
+      function reveal() {
+        done = true;
+        root.classList.remove("privacy-pending");
+        style.remove();
+        clearTimeout(timer);
+      }
+      var timer = setTimeout(reveal, 8000);
+      window.addEventListener("load", reveal);
+      document.addEventListener("DOMContentLoaded", function () {
+        if (done) return;
+        if (!window.BS || !document.fonts || !document.fonts.load) { reveal(); return; }
+        document.fonts.load('16px "Chakra Petch"').then(reveal, reveal);
+      });
     })();
   </script>
 </head>
