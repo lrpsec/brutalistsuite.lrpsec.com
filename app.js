@@ -1,7 +1,7 @@
 /* Swiss Specimen: numbered index + live stage. */
 (function () {
   var B = window.BS, D = B.D;
-  var APPS = D.APPS, N = APPS.length;
+  var APPS = D.APPS.concat(D.EXTRA || []), N = APPS.length;
   var idx = 0;
   var platforms = {};
   var $ = function (s) { return document.querySelector(s); };
@@ -16,12 +16,20 @@
     var chips = $("#chip-row");
     list.innerHTML = "";
     chips.innerHTML = "";
+    var extraChips = $("#extra-chip-row");
+    if (extraChips) extraChips.innerHTML = "";
     APPS.forEach(function (a, i) {
+      if (D.EXTRA && D.EXTRA.length && a === D.EXTRA[0]) {
+        var heading = document.createElement("h3");
+        heading.className = "index-extra-title";
+        heading.setAttribute("data-t", "extraApps");
+        list.appendChild(heading);
+      }
       var b = document.createElement("button");
       b.type = "button";
       b.className = "index-item";
       b.setAttribute("data-i", String(i));
-      b.innerHTML = '<span class="num">' + B.pad(i + 1) + '</span>' + B.icon(a.id) + '<span class="nm" data-app-name="' + a.id + '"></span><span class="pf" aria-hidden="true">' + (a.win && a.and ? "W·L·A" : a.win ? "W·L" : "A") + "</span>";
+      b.innerHTML = '<span class="num">' + B.pad(i + 1) + '</span>' + B.icon(a.id) + '<span class="nm" data-app-name="' + a.id + '"></span>' + (a.extra ? '<span class="pf" data-t="' + (a.win ? "windows" : "android") + '"></span>' : '<span class="pf" aria-hidden="true">' + (a.win && a.and ? "W·L·A" : a.win ? "W·L" : "A") + '</span>');
       b.addEventListener("click", function () { select(i, false); });
       list.appendChild(b);
 
@@ -29,9 +37,10 @@
       c.type = "button";
       c.className = "chip";
       c.setAttribute("data-i", String(i));
-      c.innerHTML = '<span class="num">' + B.pad(i + 1) + '</span>' + B.icon(a.id) + '<span data-app-name="' + a.id + '"></span>';
-      c.addEventListener("click", function () { select(i, false); });
-      chips.appendChild(c);
+      c.innerHTML = '<span class="num">' + B.pad(i + 1) + '</span>' + B.icon(a.id) + '<span data-app-name="' + a.id + '"></span>' +
+        (a.extra ? '<span class="chip-platform" data-t="' + (a.win ? "windows" : "android") + '"></span>' : "");
+      c.addEventListener("click", function () { select(i, !!a.extra); });
+      (a.extra && extraChips ? extraChips : chips).appendChild(c);
     });
     D.SOON.forEach(function (s) {
       var d = document.createElement("div");
@@ -75,7 +84,7 @@
       li.textContent = f;
       specs.appendChild(li);
     });
-    $("#spec-platforms").textContent = a.win && a.and ? B.t("windows") + " · " + B.t("linux") + " · " + B.t("android") : a.win ? B.t("windows") + " · " + B.t("linux") : B.t("android");
+    $("#spec-platforms").textContent = a.win && a.linux === false ? B.t("windows") : a.win && a.and ? B.t("windows") + " · " + B.t("linux") + " · " + B.t("android") : a.win ? B.t("windows") + " · " + B.t("linux") : B.t("android");
     $("#step-count").textContent = B.pad(idx + 1) + " / " + B.pad(N);
     var prev = APPS[(idx + N - 1) % N], next = APPS[(idx + 1) % N];
     $("#prev-label").textContent = B.appName(prev.id);
@@ -88,8 +97,8 @@
       if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
     /* translate freshly inserted [data-t] nodes */
-    document.querySelectorAll("#stage-downloads [data-t], #index-list [data-t], #chip-row [data-t]").forEach(function (el) { el.textContent = B.t(el.getAttribute("data-t")); });
-    document.querySelectorAll("#index-list [data-app-name], #chip-row [data-app-name]").forEach(function (el) { el.textContent = B.appName(el.getAttribute("data-app-name")); });
+    document.querySelectorAll("#stage-downloads [data-t], #index-list [data-t], #chip-row [data-t], #extra-chip-row [data-t]").forEach(function (el) { el.textContent = B.t(el.getAttribute("data-t")); });
+    document.querySelectorAll("#index-list [data-app-name], #chip-row [data-app-name], #extra-chip-row [data-app-name]").forEach(function (el) { el.textContent = B.appName(el.getAttribute("data-app-name")); });
     B.updateShots();
   }
 
@@ -132,6 +141,9 @@
       '<span class="dl-col-and" data-t="android"></span>' +
     '</div>';
     APPS.forEach(function (a, i) {
+      if (D.EXTRA && D.EXTRA.length && a === D.EXTRA[0]) {
+        h += '<h3 class="dl-extra-title" data-t="extraApps"></h3>';
+      }
       var slug = "BrutalistSuite-" + a.id.charAt(0).toUpperCase() + a.id.slice(1);
       h += '<div class="dl-row">' +
         '<div class="dl-app">' +
@@ -145,7 +157,7 @@
             : '<span class="dl-na">-</span>') +
         '</div>' +
         '<div class="dl-cell dl-cell-lin">' +
-          (a.win
+          (a.win && a.linux !== false
             ? '<button type="button" class="btn dl-btn dl-sm" data-dl-pending="true" data-asset="' + slug + '.AppImage" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span class="dl-mob-plat" data-t="linux"></span><span class="dl-mob-sep"> · </span>AppImage</span><span class="dl-fmt">.AppImage</span></button>'
             : '<span class="dl-na">-</span>') +
         '</div>' +

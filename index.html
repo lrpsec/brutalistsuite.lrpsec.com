@@ -103,10 +103,14 @@
       <div><div class="stat-n">11</div><div class="stat-l" data-t="releasedApps">Released apps</div></div>
       <div><div class="stat-n">3</div><div class="stat-l" data-t="platformsStat">Platforms · Windows, Linux, Android</div></div>
       <div><div class="stat-n">MIT</div><div class="stat-l" data-t="freeOpenSource">License · Free, open source</div></div>
-      <div><div class="stat-n">0</div><div class="stat-l" data-t="adsTrackingNetwork">Ads, tracking, purchases</div></div>
+      <div><div class="stat-n">0</div><div class="stat-l" data-t="adsTrackingNetwork">Ads, trackers, purchases</div></div>
     </section>
 
     <div class="chip-row" id="chip-row" role="group" data-t-aria="apps"></div>
+    <div class="extra-chips" id="extra-chips">
+      <h3 class="extra-chips-title" id="extra-chips-title" data-t="extraApps">Extra apps</h3>
+      <div class="chip-row extra-chip-row" id="extra-chip-row" role="group" aria-labelledby="extra-chips-title"></div>
+    </div>
 
     <section class="specimen" id="apps" aria-labelledby="stage-name">
       <aside class="index" aria-label="Index">
@@ -160,7 +164,11 @@
           <span class="dl-suite-kicker" data-t="windows">Windows</span>
           <strong class="dl-suite-title">Brutalist Suite · <span data-t="suiteInstaller">Suite Installer</span></strong>
         </div>
-        <button type="button" class="btn btn-fill dl-btn" data-dl-pending="true" data-asset="BrutalistSuite-Setup.exe" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span data-t="windows">Windows</span> · <span data-t="suiteInstaller">Suite Installer</span></span><span class="dl-fmt">.exe</span></button>
+        <div class="dl-suite-buttons">
+          <button type="button" class="btn btn-fill dl-btn" data-dl-pending="true" data-asset="BrutalistSuite-Setup.exe" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span data-t="windows">Windows</span> · <span data-t="suiteInstaller">Suite Installer</span></span><span class="dl-fmt">.exe</span></button>
+          <button type="button" class="btn btn-fill dl-btn" data-dl-pending="true" data-asset="BrutalistSuite-Linux.zip" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span data-t="linux">Linux</span> · <span data-t="suiteInstaller">Suite Installer</span></span><span class="dl-fmt">.zip</span></button>
+          <button type="button" class="btn btn-fill dl-btn" data-dl-pending="true" data-asset="BrutalistSuite-Android.zip" aria-disabled="true"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-label"><span data-t="android">Android</span> · <span data-t="suiteInstaller">Suite Installer</span></span><span class="dl-fmt">.zip</span></button>
+        </div>
       </div>
       <div class="dl-matrix" id="download-matrix"></div>
     </section>

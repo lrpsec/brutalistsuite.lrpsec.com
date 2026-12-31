@@ -114,7 +114,7 @@
     var h = '<div class="downloads ' + (cls || "") + '">';
     if (app.win) {
       h += dlBtn('<span data-t="windows"></span>', '.exe', slug + '-Setup.exe', true);
-      h += dlBtn('<span data-t="linux"></span>', '.AppImage', slug + '.AppImage', false);
+      if (app.linux !== false) h += dlBtn('<span data-t="linux"></span>', '.AppImage', slug + '.AppImage', false);
     }
     if (app.and) {
       h += dlBtn('<span data-t="android"></span>', '.apk', slug + '.apk', !app.win);

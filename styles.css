@@ -323,8 +323,10 @@ body { background: var(--paper); color: var(--ink); }
 
 .get { display: block; padding: 28px; border-top: 1px solid var(--ink); }
 .get-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
-.dl-matrix { margin-top: 14px; border: 1px solid var(--ink); border-top: 2px solid var(--red); }
+.dl-matrix { margin-top: 14px; border: 1px solid var(--ink); border-top: 2px solid var(--ink); }
 .dl-suite-bar { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--ink); border-left: 4px solid var(--red); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dl-suite-buttons { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+.dl-suite-buttons .dl-btn { width: 100%; }
 .dl-suite-info { display: flex; flex-direction: column; gap: 2px; }
 .dl-suite-kicker { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--red); }
 .dl-suite-title { font-size: 16px; font-weight: 600; }
@@ -346,4 +348,21 @@ body { background: var(--paper); color: var(--ink); }
   .dl-app { width: 100%; margin-bottom: 2px; }
   .dl-cell { gap: 6px; }
   .dl-mob-plat, .dl-mob-sep { display: inline; }
+}
+
+/* Extra apps */
+.index-extra-title { margin: 0; padding: 16px 20px 10px; border-top: 1px solid var(--ink); font-size: 11px; font-weight: 400; letter-spacing: 1.4px; text-transform: uppercase; }
+.dl-extra-title { margin: 0; padding: 14px 16px; border-top: 1px solid var(--ink); font-size: 11px; font-weight: 400; letter-spacing: 1.4px; text-transform: uppercase; }
+.extra-chips { display: none; }
+@media (max-width: 859px) {
+  .extra-chips { display: block; padding: 12px 18px; border-bottom: 1px solid var(--ink); }
+  .extra-chips-title { margin: 0 0 10px; font-size: 11px; font-weight: 400; letter-spacing: 1.4px; text-transform: uppercase; }
+  .extra-chip-row { flex-wrap: wrap; padding: 0; border-bottom: 0; overflow: visible; }
+  .chip-platform::before { content: "·"; margin-right: 6px; }
+  .dl-extra-title { padding: 14px; }
+}
+
+@media (max-width: 400px) {
+  .dl-suite-buttons { width: 100%; }
+  .dl-suite-buttons .dl-btn { white-space: normal; text-align: center; }
 }
